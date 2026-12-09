@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Jailoo.Api/Jailoo.Api.csproj" />
+    <Project Path="src/Jailoo.Application/Jailoo.Application.csproj" />
+    <Project Path="src/Jailoo.Domain/Jailoo.Domain.csproj" />
+    <Project Path="src/Jailoo.Infrastructure/Jailoo.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Jailoo.Tests/Jailoo.Tests.csproj" />
+  </Folder>
+</Solution>
