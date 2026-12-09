@@ -52,6 +52,9 @@ public static class DependencyInjection
         services.AddScoped<IQuoteService>(sp => sp.GetRequiredService<QuoteService>());
 
         // Авторизация и бронь
+        var smsProvider = (config["Sms:Provider"] ?? "mock").Trim().ToLowerInvariant();
+        if (smsProvider != "mock")
+            throw new InvalidOperationException($"SMS-провайдер '{smsProvider}' пока не реализован. Используйте Sms:Provider = mock.");
         services.AddScoped<ISmsSender, MockSmsSender>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<BookingService>();

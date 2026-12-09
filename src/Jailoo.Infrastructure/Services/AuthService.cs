@@ -17,6 +17,7 @@ public class AuthService(
     private const int OtpMaxAttempts = 5;
     private const int OtpSendLimit = 3;     // на номер
     private const int OtpSendWindowMin = 10; // за 10 минут
+    private const int OtpGlobalPerHour = 500;  // всего по системе: защита от массовой рассылки SMS на чужие номера
 
     public async Task SendOtpAsync(string? phoneInput, CancellationToken ct)
     {
@@ -27,6 +28,10 @@ public class AuthService(
         var since = now.AddMinutes(-OtpSendWindowMin);
         var recent = await db.Set<OtpCode>().CountAsync(x => x.Phone == phone && x.CreatedAt > since, ct);
         if (recent >= OtpSendLimit) throw new TooManyRequestsException("otp_rate_limit");
+
+        var hourAgo = now.AddHours(-1);
+        var globalCount = await db.Set<OtpCode>().CountAsync(x => x.CreatedAt > hourAgo, ct);
+        if (globalCount >= OtpGlobalPerHour) throw new TooManyRequestsException("otp_rate_limit");
 
         // Действует только последний код.
         await db.Set<OtpCode>().Where(x => x.Phone == phone && x.ConsumedAt == null)
