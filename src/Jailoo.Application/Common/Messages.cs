@@ -77,6 +77,11 @@ public static class Messages
         ["promo_exists"] = ("Такой промокод уже есть", "Мындай промокод мурунтан бар"),
         ["user_not_found"] = ("Пользователь не найден", "Колдонуучу табылган жок"),
         ["payout_status_invalid"] = ("Неизвестный статус выплаты (planned, sent, failed)", "Төлөмдүн статусу белгисиз (planned, sent, failed)"),
+        ["review_rating_invalid"] = ("Оценка должна быть от 1 до 5", "Баа 1ден 5ке чейин болушу керек"),
+        ["review_text_invalid"] = ("Текст отзыва не длиннее 2000 символов", "Пикирдин тексти 2000 белгиден ашпашы керек"),
+        ["review_not_allowed"] = ("Отзыв можно оставить после завершённой поездки", "Пикирди сапар аяктагандан кийин калтырса болот"),
+        ["review_exists"] = ("Вы уже оставили отзыв по этой брони", "Бул брондун пикирин мурунтан эле калтыргансыз"),
+        ["review_status_invalid"] = ("Неизвестный статус отзыва (pending, approved, hidden)", "Пикирдин статусу белгисиз (pending, approved, hidden)"),
     };
 
     public static string Get(string code, string lang) =>

@@ -93,6 +93,7 @@ public static class DependencyInjection
         services.AddScoped<PartnerCabinetService>();
         services.AddScoped<AdminCatalogService>();
         services.AddScoped<AdminOpsService>();
+        services.AddScoped<ReviewService>();
         services.AddHostedService<TelegramPollingService>();
 
         services.AddHostedService<BackgroundJobsService>();
