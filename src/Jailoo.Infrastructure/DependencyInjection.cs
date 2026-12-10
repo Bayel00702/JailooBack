@@ -3,12 +3,14 @@ using Jailoo.Application.Bookings;
 using Jailoo.Application.Catalog;
 using Jailoo.Application.Notifications;
 using Jailoo.Application.Payments;
+using Jailoo.Application.Photos;
 using Jailoo.Domain.Enums;
 using Jailoo.Infrastructure.Identity;
 using Jailoo.Infrastructure.Jobs;
 using Jailoo.Infrastructure.Notifications;
 using Jailoo.Infrastructure.Payments;
 using Jailoo.Infrastructure.Persistence;
+using Jailoo.Infrastructure.Photos;
 using Jailoo.Infrastructure.Services;
 using Jailoo.Infrastructure.Telegram;
 using Microsoft.AspNetCore.Identity;
@@ -94,6 +96,16 @@ public static class DependencyInjection
         services.AddScoped<AdminCatalogService>();
         services.AddScoped<AdminOpsService>();
         services.AddScoped<ReviewService>();
+
+        // Фото: Cloudinary. CloudName в appsettings, ApiKey и ApiSecret только в User Secrets или переменных окружения.
+        services.AddSingleton(new CloudinarySettings
+        {
+            CloudName = config["Cloudinary:CloudName"],
+            ApiKey = config["Cloudinary:ApiKey"],
+            ApiSecret = config["Cloudinary:ApiSecret"],
+        });
+        services.AddSingleton<ICloudinaryClient, CloudinaryClient>();
+        services.AddScoped<PhotoService>();
         services.AddHostedService<TelegramPollingService>();
 
         services.AddHostedService<BackgroundJobsService>();
