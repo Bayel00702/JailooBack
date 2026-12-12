@@ -10,7 +10,9 @@ public class CreateBookingRequest : QuoteRequest
 
 public record BookingItemDto(
     string Kind, string Name, DateOnly DateFrom, DateOnly DateTo, int Quantity,
-    int UnitPrice, int LineTotal, string PartnerStatus);
+    int UnitPrice, int LineTotal, string PartnerStatus,
+    DateOnly? ServiceDate = null, string? ServiceTime = null, string? MeetingPoint = null,
+    string? Direction = null, int? People = null);
 
 public record PartnerContactDto(string Name, string Phone);
 

@@ -16,6 +16,22 @@ public static class Texts
     private static string Short(DateOnly d) => d.ToString("dd.MM", CultureInfo.InvariantCulture);
     private static int Nights(DateOnly a, DateOnly b) => Math.Max(0, b.DayNumber - a.DayNumber);
 
+    private static string LinePeriod(NoticeLine l) =>
+        l.ServiceDate is { } d
+            ? Short(d) + (l.ServiceTime is { } t ? " " + E(t) : "")
+            : $"{Short(l.From)}–{Short(l.To)}";
+
+    /// <summary>Строка деталей услуги: направление, место встречи, число людей. null — если деталей нет.</summary>
+    private static string? ServiceDetail(string lang, NoticeLine l)
+    {
+        var parts = new List<string>();
+        if (l.Direction == "arrival") parts.Add(L.Pick(lang, "встреча (прилёт/приезд)", "тосуп алуу"));
+        else if (l.Direction == "departure") parts.Add(L.Pick(lang, "отвоз", "узатуу"));
+        if (!string.IsNullOrWhiteSpace(l.MeetingPoint)) parts.Add(L.Pick(lang, "место: ", "жер: ") + E(l.MeetingPoint));
+        if (l.People is { } p) parts.Add(L.Pick(lang, $"человек: {p}", $"адам: {p}"));
+        return parts.Count == 0 ? null : "📍 " + string.Join(", ", parts);
+    }
+
     public static string Som(int n) => n.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', ' ') + " сом";
 
     // ------------------------------------------------------------------ Telegram
@@ -43,7 +59,10 @@ public static class Texts
         sb.AppendLine(L.Pick(lang, "Гость: ", "Конок: ") + $"{E(b.GuestName)}, {E(b.GuestPhone)}");
         sb.AppendLine();
         foreach (var l in b.Lines)
-            sb.AppendLine($"• {E(l.Name)} ×{l.Quantity}, {Short(l.From)}–{Short(l.To)} — {Som(l.LineTotal)}");
+        {
+            sb.AppendLine($"• {E(l.Name)} ×{l.Quantity}, {LinePeriod(l)} — {Som(l.LineTotal)}");
+            if (ServiceDetail(lang, l) is { } det) sb.AppendLine("   " + det);
+        }
         sb.AppendLine();
         sb.AppendLine(L.Pick(lang, $"Сумма по вашим позициям: {Som(b.PartnerTotal)}", $"Сиздин позициялар боюнча сумма: {Som(b.PartnerTotal)}"));
         sb.Append(L.Pick(lang, $"Гость доплатит на месте: {Som(b.PartnerOnSite)}", $"Конок жеринде төлөйт: {Som(b.PartnerOnSite)}"));
@@ -123,7 +142,8 @@ public static class Texts
         Row(sb, L.Pick(lang, "Выезд", "Чыгуу"), D(b.CheckOut));
         Row(sb, L.Pick(lang, "Гостей", "Конок"), L.Pick(lang, $"{b.Adults} взр., {b.Children} дет.", $"{b.Adults} чоң, {b.Children} бала"));
         foreach (var l in b.Lines)
-            Row(sb, E(l.Name), $"×{l.Quantity}, {Short(l.From)}–{Short(l.To)} — {Som(l.LineTotal)}");
+            Row(sb, E(l.Name), $"×{l.Quantity}, {LinePeriod(l)} — {Som(l.LineTotal)}" +
+                (ServiceDetail(lang, l) is { } det ? "<br>" + det : ""));
         Row(sb, L.Pick(lang, "Всего", "Бардыгы"), Som(b.Total));
         Row(sb, L.Pick(lang, "Оплачено онлайн", "Онлайн төлөндү"), Som(b.PaidOnline));
         Row(sb, L.Pick(lang, "Оплатить на месте", "Жеринде төлөйсүз"), Som(b.PayOnSite));

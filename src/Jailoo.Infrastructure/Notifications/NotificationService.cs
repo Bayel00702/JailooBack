@@ -1,3 +1,4 @@
+﻿using Jailoo.Domain.Common;
 using System.Linq.Expressions;
 using Jailoo.Application.Common;
 using Jailoo.Application.Notifications;
@@ -287,7 +288,8 @@ public class NotificationService(
             return "";
         }
 
-        return list.Select(i => new NoticeLine(NameOf(i), i.Quantity, i.DateFrom, i.DateTo, i.LineTotal)).ToList();
+        return list.Select(i => new NoticeLine(NameOf(i), i.Quantity, i.DateFrom, i.DateTo, i.LineTotal,
+            i.ServiceDate, i.ServiceTime?.ToString("HH:mm"), i.MeetingPoint, i.Direction?.ToSnake(), i.People)).ToList();
     }
 
     private async Task<string> LocaleAsync(Guid userId, CancellationToken ct) =>
@@ -318,3 +320,4 @@ public class NotificationService(
         }
     }
 }
+

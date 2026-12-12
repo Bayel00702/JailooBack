@@ -18,7 +18,7 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "btree_gist");
@@ -272,6 +272,10 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
                         .HasColumnType("date")
                         .HasColumnName("date_to");
 
+                    b.Property<string>("Direction")
+                        .HasColumnType("text")
+                        .HasColumnName("direction");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
@@ -285,6 +289,11 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("line_total");
 
+                    b.Property<string>("MeetingPoint")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("meeting_point");
+
                     b.Property<Guid>("PartnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("partner_id");
@@ -293,6 +302,10 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("partner_status");
+
+                    b.Property<int?>("People")
+                        .HasColumnType("integer")
+                        .HasColumnName("people");
 
                     b.Property<NpgsqlRange<DateOnly>>("Period")
                         .ValueGeneratedOnAddOrUpdate()
@@ -304,9 +317,17 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("quantity");
 
+                    b.Property<DateOnly?>("ServiceDate")
+                        .HasColumnType("date")
+                        .HasColumnName("service_date");
+
                     b.Property<Guid?>("ServiceId")
                         .HasColumnType("uuid")
                         .HasColumnName("service_id");
+
+                    b.Property<TimeOnly?>("ServiceTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("service_time");
 
                     b.Property<Guid?>("UnitId")
                         .HasColumnType("uuid")
@@ -345,6 +366,8 @@ namespace Jailoo.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_booking_items_kind", "(unit_id IS NOT NULL AND service_id IS NULL) OR (unit_id IS NULL AND service_id IS NOT NULL)");
 
                             t.HasCheckConstraint("ck_booking_items_money", "unit_price >= 0 AND line_total >= 0 AND commission_amount >= 0 AND quantity >= 1");
+
+                            t.HasCheckConstraint("ck_booking_items_people", "people IS NULL OR people >= 1");
 
                             t.HasCheckConstraint("ck_booking_items_rate", "commission_rate_bp BETWEEN 0 AND 3000");
                         });

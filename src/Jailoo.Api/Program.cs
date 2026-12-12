@@ -48,9 +48,9 @@ try
         {
             o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
             o.ForwardLimit = 1;
-#pragma warning disable CS0618
+#pragma warning disable ASPDEPR005
             o.KnownNetworks.Clear();
-#pragma warning restore CS0618
+#pragma warning restore ASPDEPR005
             o.KnownProxies.Clear();
         });
     }

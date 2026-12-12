@@ -83,7 +83,9 @@ public record AdminBookingListItemDto(
 
 public record AdminBookingItemDto(
     string Kind, string Name, string PartnerName, DateOnly DateFrom, DateOnly DateTo, int Quantity,
-    int LineTotal, int Commission, string PartnerStatus);
+    int LineTotal, int Commission, string PartnerStatus,
+    DateOnly? ServiceDate = null, string? ServiceTime = null, string? MeetingPoint = null,
+    string? Direction = null, int? People = null);
 
 public record AdminPaymentDto(Guid Id, string Provider, int Amount, string Status, string? ProviderRef, bool IsRefund, DateTimeOffset CreatedAt);
 

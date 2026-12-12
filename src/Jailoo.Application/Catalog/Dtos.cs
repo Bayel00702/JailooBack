@@ -37,7 +37,18 @@ public record CalendarDayDto(DateOnly Date, bool Available, int Price);
 public class QuoteServiceItem
 {
     public Guid ServiceId { get; set; }
+    /// <summary>Число часов (per_hour) или штук (per_item); для остальных единиц игнорируется.</summary>
     public int Quantity { get; set; } = 1;
+    /// <summary>Дата услуги — обязательна, в пределах проживания (включая день заезда и выезда).</summary>
+    public DateOnly? Date { get; set; }
+    /// <summary>Время «HH:mm». Обязательно для трансфера, экскурсии и конной прогулки.</summary>
+    public string? Time { get; set; }
+    /// <summary>Место встречи/подачи. Обязательно для трансфера.</summary>
+    public string? MeetingPoint { get; set; }
+    /// <summary>arrival | departure — только для трансфера.</summary>
+    public string? Direction { get; set; }
+    /// <summary>Сколько человек пользуется услугой; по умолчанию — все гости брони.</summary>
+    public int? People { get; set; }
 }
 
 public class QuoteRequest
@@ -53,7 +64,8 @@ public class QuoteRequest
 
 public record QuoteLineDto(
     string Kind, Guid? UnitId, Guid? ServiceId, string Name, DateOnly DateFrom, DateOnly DateTo,
-    int Quantity, int UnitPrice, int LineTotal, int CommissionRateBp, int CommissionAmount);
+    int Quantity, int UnitPrice, int LineTotal, int CommissionRateBp, int CommissionAmount,
+    string? ServiceTime = null, string? MeetingPoint = null, string? Direction = null, int? People = null);
 public record QuotePartnerDto(Guid PartnerId, string PartnerName, int PayOnSite);
 public record QuoteDto(
     DateOnly CheckIn, DateOnly CheckOut, int Nights, IReadOnlyList<QuoteLineDto> Lines,

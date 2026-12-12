@@ -27,17 +27,20 @@ public class PricingService
 
         foreach (var s in r.Services)
         {
+            // «За человека» считаем по людям этой услуги, а не по всем гостям брони (если их указали).
+            var people = s.Details?.People ?? guests;
             var total = s.PriceUnit switch
             {
-                PriceUnit.PerPerson => s.Price * guests,
-                PriceUnit.PerPersonDay => s.Price * guests * Math.Max(1, nights),
+                PriceUnit.PerPerson => s.Price * people,
+                PriceUnit.PerPersonDay => s.Price * people * Math.Max(1, nights),
                 PriceUnit.PerGroup => s.Price,
-                PriceUnit.PerItem => s.Price * s.Quantity,
+                PriceUnit.PerItem or PriceUnit.PerHour => s.Price * s.Quantity,
                 _ => throw new ArgumentOutOfRangeException(nameof(s.PriceUnit))
             };
             var rate = s.Policy.Effective(s.ServiceRateBp, r.Today);
+            var day = s.Details?.Date ?? r.CheckIn;
             lines.Add(new PricedLine(BookingItemKind.Service, null, s.ServiceId, s.PartnerId,
-                r.CheckIn, r.CheckIn.AddDays(1), s.Quantity, s.Price, total, rate, Money.Commission(total, rate)));
+                day, day.AddDays(1), s.Quantity, s.Price, total, rate, Money.Commission(total, rate), s.Details));
         }
 
         var subtotal = lines.Sum(l => l.LineTotal);

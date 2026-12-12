@@ -27,7 +27,9 @@ public record PartnerBookingListItemDto(
 
 public record PartnerBookingItemDto(
     string Kind, string Name, DateOnly DateFrom, DateOnly DateTo, int Quantity,
-    int LineTotal, int Commission, string PartnerStatus);
+    int LineTotal, int Commission, string PartnerStatus,
+    DateOnly? ServiceDate = null, string? ServiceTime = null, string? MeetingPoint = null,
+    string? Direction = null, int? People = null);
 
 public record PartnerBookingDetailDto(
     Guid Id, string Code, string Status, DateOnly CheckIn, DateOnly CheckOut, int Adults, int Children,

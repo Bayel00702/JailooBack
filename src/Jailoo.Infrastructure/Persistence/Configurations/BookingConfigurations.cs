@@ -31,6 +31,7 @@ public class BookingItemConfig : IEntityTypeConfiguration<BookingItem>
         {
             t.HasCheckConstraint("ck_booking_items_dates", "date_to > date_from");
             t.HasCheckConstraint("ck_booking_items_money", "unit_price >= 0 AND line_total >= 0 AND commission_amount >= 0 AND quantity >= 1");
+            t.HasCheckConstraint("ck_booking_items_people", "people IS NULL OR people >= 1");
             t.HasCheckConstraint("ck_booking_items_rate", "commission_rate_bp BETWEEN 0 AND 3000");
             t.HasCheckConstraint("ck_booking_items_kind",
                 "(unit_id IS NOT NULL AND service_id IS NULL) OR (unit_id IS NULL AND service_id IS NOT NULL)");
@@ -42,6 +43,9 @@ public class BookingItemConfig : IEntityTypeConfiguration<BookingItem>
 
         // Р—РђР©РРўРђ РћРў Р”Р’РћР™РќР«РҐ Р‘Р РћРќР•Р™ (РўР—, СЂР°Р·РґРµР» 6): РѕРґРёРЅ СЋРЅРёС‚ РЅРµ РїСЂРѕРґР°С‘С‚СЃСЏ РЅР° РїРµСЂРµСЃРµРєР°СЋС‰РёРµСЃСЏ РґР°С‚С‹,
         // РїРѕРєР° СЃС‚СЂРѕРєР° Р°РєС‚РёРІРЅР°. РќР°СЂСѓС€РµРЅРёРµ -> PostgresException 23P01 -> API РѕС‚РІРµС‡Р°РµС‚ 409.
+
+        b.Property(x => x.MeetingPoint).HasMaxLength(200);
+        b.Property(x => x.Direction).HasConversion(new Jailoo.Infrastructure.Persistence.SnakeEnumConverter<Jailoo.Domain.Enums.TransferDirection>());
 
         b.HasOne<Unit>().WithMany().HasForeignKey(x => x.UnitId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne<Service>().WithMany().HasForeignKey(x => x.ServiceId).OnDelete(DeleteBehavior.Restrict);
@@ -102,4 +106,5 @@ public class AuditLogConfig : IEntityTypeConfiguration<AuditLog>
         b.HasIndex(x => new { x.EntityType, x.EntityId });
     }
 }
+
 

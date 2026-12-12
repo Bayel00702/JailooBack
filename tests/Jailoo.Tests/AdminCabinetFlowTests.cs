@@ -122,7 +122,7 @@ public class AdminCabinetFlowTests
 
             var disabled = await admin.DisablePromoCodeAsync(actor, created.Id, default);
             Assert.False(disabled.Active);
-            Assert.True((await admin.ListPromoCodesAsync(default)).Any(p => p.Id == created.Id && !p.Active));
+            Assert.Contains(await admin.ListPromoCodesAsync(default), p => p.Id == created.Id && !p.Active);
         }
         finally
         {

@@ -81,7 +81,8 @@ public class AdminOpsService(AppDbContext db)
 
         var items = b.Items.OrderBy(i => i.Kind).ThenBy(i => i.CreatedAt).Select(i => new AdminBookingItemDto(
             i.Kind.ToSnake(), NameOf(i), partnerNames.GetValueOrDefault(i.PartnerId, ""), i.DateFrom, i.DateTo,
-            i.Quantity, i.LineTotal, i.CommissionAmount, i.PartnerStatus.ToSnake())).ToList();
+            i.Quantity, i.LineTotal, i.CommissionAmount, i.PartnerStatus.ToSnake(),
+            i.ServiceDate, i.ServiceTime?.ToString("HH:mm"), i.MeetingPoint, i.Direction?.ToSnake(), i.People)).ToList();
 
         var payments = await db.Payments.AsNoTracking().Where(p => p.BookingId == bookingId)
             .OrderBy(p => p.CreatedAt).ThenBy(p => p.Id).ToListAsync(ct);

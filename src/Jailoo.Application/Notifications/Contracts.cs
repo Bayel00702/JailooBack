@@ -51,7 +51,10 @@ public static class NoticeKinds
     public const string EmailRejected = "email_rejected";
 }
 
-public record NoticeLine(string Name, int Quantity, DateOnly From, DateOnly To, int LineTotal);
+public record NoticeLine(
+    string Name, int Quantity, DateOnly From, DateOnly To, int LineTotal,
+    DateOnly? ServiceDate = null, string? ServiceTime = null, string? MeetingPoint = null,
+    string? Direction = null, int? People = null);
 public record HostContact(string Name, string Phone);
 
 public record PartnerBookingInfo(

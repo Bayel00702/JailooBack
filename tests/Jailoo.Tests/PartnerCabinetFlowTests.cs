@@ -154,7 +154,7 @@ public class PartnerCabinetFlowTests
         var off = await cabinet.UpdateServiceAsync(me, service.Id, new ServiceInput { IsActive = false, Price = 450 }, default);
         Assert.False(off.IsActive);
         Assert.Equal(450, off.Price);
-        Assert.Equal(1, (await cabinet.ListServicesAsync(me, default)).Count);
+        Assert.Single(await cabinet.ListServicesAsync(me, default));
     }
 
     [SkippableFact]

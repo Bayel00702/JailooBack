@@ -48,6 +48,16 @@ public class BookingItem : BaseEntity
     public int CommissionRateBp { get; set; }
     public int CommissionAmount { get; set; }
     public PartnerItemStatus PartnerStatus { get; set; } = PartnerItemStatus.Pending;
+
+    // --- Детали услуги (null для проживания) ---
+    /// <summary>Дата оказания услуги (в пределах проживания, включая день заезда и выезда).</summary>
+    public DateOnly? ServiceDate { get; set; }
+    public TimeOnly? ServiceTime { get; set; }
+    /// <summary>Место встречи/подачи (обязательно для трансфера), до 200 символов.</summary>
+    public string? MeetingPoint { get; set; }
+    public TransferDirection? Direction { get; set; }
+    /// <summary>Сколько человек пользуется услугой (для цены «за человека» и для водителя/гида).</summary>
+    public int? People { get; set; }
     /// <summary>false при отмене/отказе/истечении — освобождает даты в exclusion constraint.</summary>
     public bool IsActive { get; set; } = true;
 }

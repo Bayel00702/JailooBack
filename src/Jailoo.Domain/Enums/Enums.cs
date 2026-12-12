@@ -8,7 +8,13 @@ public enum PropertyType { YurtCamp, Guesthouse, Hotel, Pansionat, Camping, Afra
 
 public enum ServiceKind { Meal, Transfer, Tour, Horse, Rental }
 
-public enum PriceUnit { PerPerson, PerPersonDay, PerGroup, PerItem }
+/// <summary>
+/// PerGroup — за машину/группу целиком; PerItem — за штуку; PerHour — за час (Quantity = число часов).
+/// </summary>
+public enum PriceUnit { PerPerson, PerPersonDay, PerGroup, PerItem, PerHour }
+
+/// <summary>Направление трансфера: arrival — встреча гостя, departure — отвоз.</summary>
+public enum TransferDirection { Arrival, Departure }
 
 /// <summary>
 /// 4 основных: PendingPayment -> Paid -> Confirmed -> Completed.

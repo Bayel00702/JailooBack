@@ -95,7 +95,8 @@ public class PartnerCabinetService(AppDbContext db)
         var myCommission = mine.Sum(i => i.CommissionAmount);
 
         var items = mine.Select(i => new PartnerBookingItemDto(i.Kind.ToSnake(), nameOf(i), i.DateFrom, i.DateTo,
-            i.Quantity, i.LineTotal, i.CommissionAmount, i.PartnerStatus.ToSnake())).ToList();
+            i.Quantity, i.LineTotal, i.CommissionAmount, i.PartnerStatus.ToSnake(),
+            i.ServiceDate, i.ServiceTime?.ToString("HH:mm"), i.MeetingPoint, i.Direction?.ToSnake(), i.People)).ToList();
 
         return new PartnerBookingDetailDto(b.Id, b.Code, b.Status.ToSnake(), b.CheckIn, b.CheckOut, b.Adults, b.Children,
             b.ContactName, active ? b.ContactPhone : null, b.PaymentMode.ToSnake(),

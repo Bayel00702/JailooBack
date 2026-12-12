@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Jailoo.Application.Bookings;
@@ -72,6 +72,9 @@ public class BookingService(AppDbContext db, QuoteService quotes, ILogger<Bookin
                     DateFrom = l.DateFrom, DateTo = l.DateTo, Quantity = l.Quantity,
                     UnitPrice = l.UnitPrice, LineTotal = l.LineTotal,
                     CommissionRateBp = l.CommissionRateBp, CommissionAmount = l.CommissionAmount,
+                    ServiceDate = l.Details?.Date, ServiceTime = l.Details?.Time,
+                    MeetingPoint = l.Details?.MeetingPoint, Direction = l.Details?.Direction,
+                    People = l.Details?.People,
                 });
             }
 
@@ -133,7 +136,8 @@ public class BookingService(AppDbContext db, QuoteService quotes, ILogger<Bookin
 
         var items = b.Items.OrderBy(i => i.Kind).ThenBy(i => i.CreatedAt).Select(i => new BookingItemDto(
             i.Kind.ToSnake(), NameOf(i), i.DateFrom, i.DateTo, i.Quantity, i.UnitPrice, i.LineTotal,
-            i.PartnerStatus.ToSnake())).ToList();
+            i.PartnerStatus.ToSnake(), i.ServiceDate, i.ServiceTime?.ToString("HH:mm"), i.MeetingPoint,
+            i.Direction?.ToSnake(), i.People)).ToList();
 
         // Контакты хозяев — только после оплаты.
         IReadOnlyList<PartnerContactDto>? contacts = null;

@@ -52,10 +52,9 @@ public class QuoteService(
         var capTotal = unitIds.Sum(id => states[id].Input.CapacityAdults + states[id].Input.CapacityChildren);
         if (req.Adults > capAdults || guests > capTotal) throw new ValidationException("capacity", "adults");
 
-        // --- услуги ---
-        if (req.Services.Any(s => s.Quantity is < 1 or > 100)) throw new ValidationException("quantity_invalid", "services");
-        var wanted = req.Services.GroupBy(s => s.ServiceId).ToDictionary(g => g.Key, g => g.Sum(x => x.Quantity));
-        var serviceIds = wanted.Keys.ToList();
+        // --- услуги: каждая строка запроса — отдельная позиция (трансфер «туда» и «обратно» — две строки) ---
+        if (req.Services.Count > ServiceBookingRules.MaxServiceLines) throw new ValidationException("services_limit", "services");
+        var serviceIds = req.Services.Select(s => s.ServiceId).Distinct().ToList();
 
         var services = new List<Service>();
         if (serviceIds.Count > 0)
@@ -68,8 +67,18 @@ public class QuoteService(
         {
             var inScope = (s.LocationId is { } l && locationIds.Contains(l)) || (s.PropertyId is { } p && propertyIds.Contains(p));
             if (!inScope) throw new ValidationException("service_invalid", "services");
-            if (s.MaxPeople is { } max && guests > max) throw new ValidationException("service_max_people", "services");
         }
+        var serviceById = services.ToDictionary(s => s.Id);
+
+        var checkedLines = req.Services.Select(item =>
+        {
+            var svc = serviceById[item.ServiceId];
+            var res = ServiceBookingRules.Validate(
+                new ServiceLineInput(svc.Kind, svc.PriceUnit, svc.MaxPeople, item.Quantity, item.Date,
+                    item.Time, item.MeetingPoint, item.Direction, item.People),
+                stay.From, stay.To, guests);
+            return (Service: svc, Checked: res);
+        }).ToList();
 
         // --- партнёры и комиссии ---
         var partnerIds = states.Values.Select(s => s.PartnerId).Concat(services.Select(s => s.PartnerId)).Distinct().ToList();
@@ -89,9 +98,9 @@ public class QuoteService(
             return new UnitSelection(st.UnitId, st.PartnerId, st.BasePrice, st.Input.Rates, Policy(st.PartnerId));
         }).ToList();
 
-        var serviceSelections = services.Select(s => new ServiceSelection(
-            s.Id, s.PartnerId, s.Price, s.PriceUnit, s.CommissionRateBp, Policy(s.PartnerId),
-            s.PriceUnit == PriceUnit.PerItem ? wanted[s.Id] : 1)).ToList();
+        var serviceSelections = checkedLines.Select(x => new ServiceSelection(
+            x.Service.Id, x.Service.PartnerId, x.Service.Price, x.Service.PriceUnit, x.Service.CommissionRateBp,
+            Policy(x.Service.PartnerId), x.Checked.Quantity, x.Checked.Details)).ToList();
 
         // --- промокод ---
         var (promoPercent, promoId) = await ResolvePromoAsync(req.PromoCode, userId, ct);
@@ -121,7 +130,8 @@ public class QuoteService(
                 name = L.Pick(lang, s.NameRu, s.NameKy);
             }
             return new QuoteLineDto(l.Kind.ToSnake(), l.UnitId, l.ServiceId, name, l.DateFrom, l.DateTo,
-                l.Quantity, l.UnitPrice, l.LineTotal, l.CommissionRateBp, l.CommissionAmount);
+                l.Quantity, l.UnitPrice, l.LineTotal, l.CommissionRateBp, l.CommissionAmount,
+                l.Details?.Time?.ToString("HH:mm"), l.Details?.MeetingPoint, l.Details?.Direction?.ToSnake(), l.Details?.People);
         }).ToList();
 
         var partnerRows = q.OnSiteByPartner.Select(kv => new QuotePartnerDto(
